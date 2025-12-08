@@ -11,18 +11,17 @@ import {
 import Button from "../../../components/button";
 import InputText from "../../../components/input-text";
 import Text from "../../../components/text";
-import type { Photo } from "../../photos/models/photo";
 import SelectCheckboxIlustration from "../../../assets/images/select-checkbox.svg?react";
 import Skeleton from "../../../components/skeleton";
 import PhotoImageSelectable from "../../photos/components/photo-image-selectable";
+import usePhotos from "../../photos/hooks/use-photos";
 
 interface AlbumNewDialogProps {
   trigger: ReactNode;
 }
 
 export default function AlbumNewDialog({ trigger }: AlbumNewDialogProps) {
-  const isLoadingPhotos = false;
-  const photos: Photo[] = [];
+  const { photos, isLoadingPhotos } = usePhotos();
   return (
     <Dialog>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
@@ -40,7 +39,7 @@ export default function AlbumNewDialog({ trigger }: AlbumNewDialogProps) {
                 {photos.map((item) => (
                   <PhotoImageSelectable
                     key={item.id}
-                    src={`/images/${item.imageId}`}
+                    src={`${import.meta.env.VITE_IMAGES_URL}/${item.imageId}`}
                     title={item.title}
                     imageClassName="w-20 h-20"
                   />
