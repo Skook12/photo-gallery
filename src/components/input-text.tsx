@@ -73,7 +73,11 @@ export default function InputText({
           {...props}
         />
       </div>
-      {error && <Text variant="label-small">{error}</Text>}
+      {error && (
+        <Text variant="label-small" className="text-accent-red">
+          {error}
+        </Text>
+      )}
     </div>
   );
 }

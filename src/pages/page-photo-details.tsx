@@ -9,13 +9,27 @@ import Button from "../components/button";
 import AlbumsListSelectable from "../contexts/album/components/albums-list-selectable";
 import useAlbums from "../contexts/album/hooks/use-albums";
 import usePhoto from "../contexts/photos/hooks/use-photo";
+import { useTransition } from "react";
 
 export default function PagePhotoDetails() {
   const { id } = useParams();
-  const { photo, isLoadingPhoto, previousPhotoId, nextPhotoId } = usePhoto(id);
-  const { albums, isLoadingAlbums } = useAlbums();
+  const { photo, isLoadingPhoto, previousPhotoId, nextPhotoId, deletePhoto } =
+    usePhoto(id);
+  const { albums } = useAlbums();
+  const [isDeleting, setIsDeletingPhoto] = useTransition();
+
+  function handleDeletePhoto() {
+    setIsDeletingPhoto(async () => {
+      await deletePhoto(photo!.id);
+    });
+  }
+
   if (!isLoadingPhoto && !photo) {
-    return <div>Foto não encontrada</div>;
+    return (
+      <div className=" flex justify-center items-center h-full">
+        <Text variant="paragraph-large">Foto não encontrada</Text>
+      </div>
+    );
   }
   return (
     <Container>
@@ -44,7 +58,13 @@ export default function PagePhotoDetails() {
             <Skeleton className="h-[21rem]" />
           )}
           {!isLoadingPhoto ? (
-            <Button variant="destructive">Excluir</Button>
+            <Button
+              variant="destructive"
+              onClick={handleDeletePhoto}
+              disabled={isDeleting}
+            >
+              {isDeleting ? "Excluindo..." : "Excluir"}
+            </Button>
           ) : (
             <Skeleton className="w-20 h-10" />
           )}
@@ -57,7 +77,7 @@ export default function PagePhotoDetails() {
           <AlbumsListSelectable
             photo={photo as Photo}
             albums={albums}
-            loading={isLoadingAlbums}
+            loading={isLoadingPhoto}
           />
         </div>
       </div>
